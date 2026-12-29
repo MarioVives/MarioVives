@@ -23,3 +23,18 @@ h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1;text-wrap:balance
 .tc canvas{width:60px;height:60px;flex:0 1 auto;object-fit:contain;min-height:0}.tc span{flex:none;line-height:1.3}
 @media(max-width:620px){.tc canvas{width:40px;height:36px}#dock.one .tc canvas{width:54px;height:54px}}
 @media(max-width:620px){#dock.one{grid-template-columns:repeat(auto-fit,minmax(62px,84px));justify-content:center}}
+#title .btn+.btn{font-size:17px;padding:11px 18px;margin-left:12px}
+#next span{position:relative;display:block}#next .air:after{content:"";position:absolute;right:-1px;top:-3px;border:6px solid transparent;border-bottom:9px solid #ffe08a;border-top:0}
+#best{display:grid;gap:8px;width:100%;text-align:left;max-height:52vh;overflow:auto}#best div{display:flex;gap:10px;align-items:center;font-size:15.5px;line-height:1.3}#modal #best canvas{width:58px;height:58px;flex:none}#best i{font-style:normal;font-weight:700;font-size:13.5px;margin-left:7px;padding:0 6px;background:rgba(106,27,24,.14);white-space:nowrap}
+@media(max-width:620px){#title .btn+.btn{margin:0;bottom:98px}}
+/* style dessin animé : encre épaisse, aplats, papier */
+.toon{--ink:#1b1022;--deep:#1f2a5c;--ox:#2b3a86;--ox2:#24306f;--gold:#ffc928;--pale:#fff7e3;--parch:#fff7e3;--soft:#6a5a78;--disp:"Lilita One","Baloo 2",Impact,sans-serif}
+.toon h1,.toon h2,.toon h3,.toon #panel .t b{font-weight:400}
+.toon .btn{background:#fff7e3;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}.toon .btn.go{background:#ff4b3a;color:#fff;box-shadow:0 3px 0 var(--ink)}.toon .btn:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.toon #title h1{color:#ffd23a;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--ink)}.toon #title p{font-weight:700;color:#fff}.toon #sky:after{background:none}
+.toon .bar,.toon #hud,.toon #dock{background:#2f42a0;border-color:var(--ink);border-width:4px;box-shadow:none}.toon .bar h2,.toon .region h3{color:#ffd23a;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}.toon .region p{color:#d6defa}.toon .scroll{background:radial-gradient(circle,#3b4fae 1.6px,transparent 2px) 0 0/14px 14px,#26337a}
+.toon .lvl{border:3px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 5px 0 var(--ink)}.toon .lvl.next{box-shadow:0 0 0 4px #ffc928,0 8px 0 var(--ink)}.toon .lvl:disabled{filter:brightness(.55) saturate(.7)}
+.toon #stage:after{box-shadow:none}.toon #tip{border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);font-weight:700}
+.toon .tc{background:#8fb7ff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}.toon .tc i{color:var(--ink);font-weight:800}.toon .tc.sel{background:#ffd23a;box-shadow:0 0 0 3px #fff}.toon .tc.b{background:#ff6a4a;color:#fff}.toon .tc.b svg{color:#fff}.toon .tc.poor{background:#7487bd}
+.toon #panel{border:3px solid var(--ink);border-radius:14px;box-shadow:none}.toon #panel .t{color:#46375a}.toon #panel .t b,.toon #modal h2{color:#e0362a}
+.toon #modal>div{background:radial-gradient(circle,rgba(255,170,40,.28) 2px,transparent 2.4px) 0 0/13px 13px,#fff7e3;border:5px solid var(--ink);border-radius:20px;box-shadow:0 9px 0 var(--ink)}.toon #modal .keys,.toon #modal .story{color:var(--ink)}.toon #best i{border-radius:6px;background:#ffd23a}.toon #modal #best div{background:#fff7e3}

@@ -37,13 +37,17 @@ function buildWaves(level) {
   const pool = Object.keys(FOES).filter(k => !FOES[k].boss && FOES[k].from <= L);
   const fresh = pool.filter(k => FOES[k].from === L), waves = [];
   const pick = a => a[Math.floor(r() * a.length)], N = level.paths.length;
-  const size = { gris: 8, filo: 8, nuee: 20, carap: 6, lourd: 2.2, pale: 4, corb: 7, dedo: 4, voile: 6, insai: 6 };
+  const size = { gris: 8, filo: 8, nuee: 20, chau: 12, carap: 6, lourd: 2.2, pale: 4, corb: 6, dedo: 4, voile: 6, insai: 6 };
   for (let w = 0; w < count; w++) {
     const groups = [], last = w === count - 1, boss = last && L % 6 === 0;
     const nG = boss ? 2 : w < 1 ? 1 : 1 + (r() < .35 + w * .06 ? 1 : 0) + (L > 12 && r() < .4 ? 1 : 0);
     for (let g = 0; g < nG; g++) {
-      let kind = w === 0 && L < 5 ? 'gris' : pick(pool);
+      let kind = w === 0 && L < 5 ? 'gris' : pick(pool.filter(k => !FOES[k].air));
       if (g === 0 && fresh.length && (w === 2 || w === count - 2)) kind = fresh[0];
+      // un vol toutes les trois vagues : sans flèches, on ne tient pas
+      else if (g === nG - 1 && L > 2 && w % 3 === 1) kind = pick(pool.filter(k => FOES[k].air));
+      // et du blindé entre deux : les flèches seules ne suffisent pas non plus
+      else if (g === 0 && L > 4 && w > 1 && w % 3 === 2) kind = pick(pool.filter(k => FOES[k].armor));
       const n = Math.max(1, Math.round(size[kind] * (1 + w * .07) / (nG > 1 ? nG * .68 : 1)));
       groups.push({ kind, n,
         gap: { nuee: .3, filo: .6, lourd: 2.6 }[kind] || .85, at: g * 3.5, path: N > 1 ? (g % 2 ? 1 : 0) : 0, alt: N > 1 });
@@ -104,7 +108,7 @@ class Game {
   hurt(f, dmg, el, by, dot) {
     if (f.dead) return;
     if (f.veil > 0 && !dot) { f.veil--; this.ev.push({ t: 'veil', x: f.x, y: f.y }); return; }
-    const m = 1, ar = !by || by.f.ap ? 0 : Math.max(0, (f.k.armor || 0) - f.shred), v = Math.min(f.hp, dmg * m * (1 - ar));
+    const m = 1, ar = !by ? 0 : by.f.ap ? f.k.res || 0 : Math.max(0, (f.k.armor || 0) - f.shred), v = Math.min(f.hp, dmg * m * (1 - ar));
     f.hp -= v; f.hitT = .12; if (by) by.done += v;
     if (!dot) this.ev.push({ t: 'hit', x: f.x, y: f.y, el, m });
     if (f.hp <= .001) this.kill(f);
@@ -125,11 +129,12 @@ class Game {
   strike(t, f, mult = 1) {
     const fx = t.f.fx[t.stage]; let d = this.damage(t) * mult;
     if (fx.crit && this.r() < fx.crit) { d *= 3; this.ev.push({ t: 'crit', x: f.x, y: f.y }); }
+    if (f.k.air && fx.air) d *= fx.air;
     if (fx.pct) d += f.max * fx.pct * (f.k.boss ? .3 : 1);
     this.effects(f, t, { shred: fx.shred }); const v = f.veil; this.hurt(f, d, t.f.el, t); if (!v) this.effects(f, t, fx);
   }
   targets(t, n) {
-    const R = this.range(t) + .15, a = this.foes.filter(f => !f.dead && !(t.f.ground && f.k.air) && Math.hypot(f.x - t.x, f.y - t.y) <= R);
+    const R = this.range(t) + .15, near = t.f.fx[t.stage].near, a = this.foes.filter(f => !f.dead && !(t.f.ground && f.k.air) && Math.hypot(f.x - t.x, f.y - t.y) <= R && !(near && Math.hypot(f.x - t.x, f.y - t.y) < near));
     const left = f => f.path.len - f.d;
     const by = { first: (a, b) => left(a) - left(b), last: (a, b) => left(b) - left(a), strong: (a, b) => b.hp - a.hp,
       near: (a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y) }[t.mode];
@@ -146,18 +151,18 @@ class Game {
       for (let i = 1; i < fx.chain; i++) { let best = null, bd = 1.7;
         for (const f of this.foes) if (!f.dead && !seen.has(f)) { const d = Math.hypot(f.x - cur.x, f.y - cur.y); if (d < bd) { bd = d; best = f; } }
         if (!best) break; seen.add(best); pts.push([best.x, best.y]); cur = best; }
-      this.ev.push({ t: 'zap', pts, el }); let k = 1; for (const f of seen) { this.strike(t, f, k); k *= .88; }
+      this.ev.push({ t: 'zap', pts, el }); let k = 1; for (const f of seen) { this.strike(t, f, k); k *= .82; }
     } else if (kind === 'pierce') {
       const l = Math.hypot(t.ax, t.ay) || 1, ux = t.ax / l, uy = t.ay / l, R = this.range(t) + .6;
       this.ev.push({ t: 'line', x: t.x, y: t.y, x2: t.x + ux * R, y2: t.y + uy * R, el });
-      for (const f of [...this.foes]) { const px = f.x - t.x, py = f.y - t.y, a = px * ux + py * uy; if (!f.dead && a > 0 && a < R && Math.abs(px * uy - py * ux) < .5) this.strike(t, f); }
+      let k = 1; for (const f of this.foes.filter(f => !f.k.air).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y))) { const px = f.x - t.x, py = f.y - t.y, a = px * ux + py * uy; if (!f.dead && a > 0 && a < R && Math.abs(px * uy - py * ux) < .5) { this.strike(t, f, k); k *= .85; } }
     } else for (const f of tg) this.shots.push({ x: t.x, y: t.y - .15, sx: t.x, sy: t.y, t, f, tx: f.x, ty: f.y, v: t.f.id === 'guet' ? 15 : t.f.id === 'gar' ? 12 : kind === 'splash' ? 6 : 9, el, fx, kind, fam: t.f.id, age: 0 });
     return true;
   }
   land(s) {
     const fx = s.fx;
     if (fx.splash) { this.ev.push({ t: 'boom', x: s.tx, y: s.ty, r: fx.splash, el: s.el });
-      for (const f of [...this.foes]) if (!f.dead && !(s.t.f.ground && f.k.air) && Math.hypot(f.x - s.tx, f.y - s.ty) <= fx.splash) this.strike(s.t, f, s.kind === 'bolt' && f !== s.f ? .5 : 1); }
+      for (const f of [...this.foes]) if (!f.dead && !(s.t.f.ground && f.k.air) && Math.hypot(f.x - s.tx, f.y - s.ty) <= fx.splash) this.strike(s.t, f, s.kind === 'bolt' ? f !== s.f ? .5 : 1 : 1 - .6 * Math.hypot(f.x - s.tx, f.y - s.ty) / fx.splash); }
     else if (!s.f.dead) this.strike(s.t, s.f);
   }
   burst(x, y) {
@@ -188,7 +193,7 @@ class Game {
     }
     for (const t of this.towers) { if (t.lunge > 0) t.lunge = Math.max(0, t.lunge - dt * 4);
       if (t.stun > 0) { t.stun -= dt; continue; } t.cd -= dt; if (t.cd <= 0) t.cd = this.fire(t) ? 1 / this.rate(t) : .06; }
-    for (const s of this.shots) { if (!s.f.dead) { s.tx = s.f.x; s.ty = s.f.y; } s.age += dt;
+    for (const s of this.shots) { if (!s.f.dead && s.kind !== 'splash') { s.tx = s.f.x; s.ty = s.f.y; } s.age += dt;
       const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), m = s.v * dt; if (d <= m) { s.x = s.tx; s.y = s.ty; s.end = true; this.land(s); } else { s.x += dx / d * m; s.y += dy / d * m; } }
     this.shots = this.shots.filter(s => !s.end); this.foes = this.foes.filter(f => !f.dead);
     if (this.active && !this.queue.length && !this.foes.length) {

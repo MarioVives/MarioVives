@@ -1,36 +1,37 @@
 // Hautgarde : tout le réglable (tours, ennemis, niveaux).
 // ap : ignore l'armure. ground : ne touche pas les volants. idle : n'attaque pas.
 const FAMILIES = [
-  { id:'arc', el:'#e8c15a', names:["Tour d'archers",'Archers aguerris','Archers royaux'], cost:[50,75,180], kind:'bolt', dmg:[9,18,38], rate:[1.25,1.3,1.4], range:[2.6,2.7,2.9], fx:[{},{},{crit:.12}], role:'Tir rapide, bon marché, touche les volants' },
-  { id:'gar', el:'#d8dde6', names:['Garnison','Caserne','Ordre des chevaliers'], cost:[70,95,215], kind:'bolt', ground:true, dmg:[22,50,120], rate:[.85,.9,1], range:[1.6,1.7,1.9], fx:[{stunC:.22},{stunC:.28},{stunC:.38}], role:"Combat rapproché, arrête l'ennemi" },
-  { id:'cat', el:'#b9a58c', names:['Catapulte','Mangonneau','Grand trébuchet'], cost:[110,140,300], kind:'splash', ground:true, dmg:[31,70,170], rate:[.5,.5,.55], range:[3.2,3.5,4], fx:[{splash:1},{splash:1.15},{splash:1.5}], role:'Rochers en zone, au sol seulement' },
-  { id:'poix', el:'#7d6a9a', names:['Chaudron de poix','Fosse à poix','Lac de poix'], cost:[75,95,210], kind:'aura', ground:true, dmg:[5,12,29], rate:[1,1,1.1], range:[1.9,2.1,2.5], fx:[{slow:.62},{slow:.53},{slow:.4}], role:'Ralentit tout autour, au sol' },
-  { id:'feu', el:'#f0702e', names:['Brasero','Tour ardente','Feu du dragonnier'], cost:[80,100,235], kind:'bolt', ap:true, dmg:[10,23,54], rate:[1,1,1.1], range:[2.3,2.5,2.8], fx:[{burn:6,splash:.5},{burn:13,splash:.65},{burn:30,splash:.95}], role:"Brûle et ignore l'armure" },
-  { id:'mage', el:'#5fc3e8', names:['Tour du mage','Tour des arcanes','Haute mage'], cost:[95,120,265], kind:'chain', ap:true, dmg:[12,27,62], rate:[.9,.95,1.05], range:[2.5,2.7,3], fx:[{chain:3},{chain:4},{chain:7}], role:"Éclair qui rebondit, ignore l'armure" },
+  { id:'arc', el:'#e8c15a', names:["Tour d'archers",'Archers aguerris','Archers royaux'], cost:[50,75,180], kind:'bolt', dmg:[4,7.6,10.5], rate:[2.6,2.9,3.3], range:[2.6,2.7,2.9], fx:[{air:2.3},{air:2.4},{air:2.6,multi:2}], role:'Tir très rapide, petits dégâts. Redoutable contre les volants' },
+  { id:'gar', el:'#d8dde6', names:['Garnison','Caserne','Ordre des chevaliers'], cost:[70,95,215], kind:'bolt', ground:true, dmg:[24,56,135], rate:[.85,.9,1], range:[1.6,1.7,1.9], fx:[{stunC:.22},{stunC:.28},{stunC:.38}], role:'Arrête les ennemis au contact. Courte portée, au sol' },
+  { id:'cat', el:'#b9a58c', names:['Catapulte','Mangonneau','Grand trébuchet'], cost:[110,140,300], kind:'splash', ground:true, dmg:[42,96,225], rate:[.34,.35,.37], range:[3.2,3.5,4], fx:[{splash:1,near:1.3},{splash:1.15,near:1.3},{splash:1.45,near:1.3}], role:'Gros dégâts en zone, mais lente : rate les rapides et ne tire pas de près' },
+  { id:'poix', el:'#7d6a9a', names:['Chaudron de poix','Fosse à poix','Lac de poix'], cost:[75,95,210], kind:'aura', ground:true, dmg:[5,12,29], rate:[1,1,1.1], range:[1.9,2.1,2.5], fx:[{slow:.62},{slow:.53},{slow:.4}], role:'Ralentit tout ce qui marche autour' },
+  { id:'feu', el:'#f0702e', names:['Brasero','Tour ardente','Feu du dragonnier'], cost:[80,100,235], ground:true, kind:'bolt', ap:true, dmg:[10,23,54], rate:[1,1,1.1], range:[2.3,2.5,2.8], fx:[{burn:6,splash:.5},{burn:13,splash:.65},{burn:30,splash:.95}], role:'Brûle et ignore l\'armure. Au sol' },
+  { id:'mage', el:'#5fc3e8', names:['Tour du mage','Tour des arcanes','Haute mage'], cost:[95,120,265], ground:true, kind:'chain', ap:true, dmg:[12,27,62], rate:[.9,.95,1.05], range:[2.5,2.7,3], fx:[{chain:3},{chain:4},{chain:6}], role:'Éclair qui rebondit et ignore l\'armure. Au sol' },
   { id:'mou', el:'#f2c230', names:['Moulin','Grand moulin','Grenier royal'], cost:[90,110,220], kind:'bolt', idle:true, dmg:[0,0,0], rate:[1,1,1], range:[.6,.6,.6], fx:[{gold:18},{gold:38},{gold:78}], role:"Rapporte de l'or à chaque vague" },
-  { id:'guet', el:'#cf4a3a', names:['Tour de guet','Haute vigie','Œil du roi'], cost:[120,150,320], kind:'bolt', dmg:[48,112,280], rate:[.36,.38,.42], range:[5,5.6,6.5], fx:[{},{},{crit:.3}], role:'Arbalète de très longue portée' },
-  { id:'bal', el:'#e9ddc0', names:['Baliste','Baliste lourde','Perce-muraille'], cost:[100,130,290], kind:'pierce', dmg:[30,68,165], rate:[.55,.58,.62], range:[3.4,3.7,4.2], fx:[{shred:.15},{shred:.2},{shred:.3}], role:"Trait qui traverse et fend l'armure" },
+  { id:'guet', el:'#cf4a3a', names:['Tour de guet','Haute vigie','Œil du roi'], cost:[120,150,320], kind:'bolt', dmg:[32,72,170], rate:[.36,.38,.42], range:[5,5.6,6.5], fx:[{air:1.4},{air:1.4},{air:1.4,crit:.25}], role:'Très longue portée, un seul gros carreau. Touche les volants' },
+  { id:'bal', el:'#e9ddc0', names:['Baliste','Baliste lourde','Perce-muraille'], cost:[100,130,290], ground:true, kind:'pierce', dmg:[25,55,130], rate:[.5,.53,.56], range:[3.4,3.7,4.2], fx:[{shred:.15},{shred:.2},{shred:.3}], role:'Traverse une file entière et fend l\'armure. Au sol' },
   { id:'clo', el:'#e0a83a', names:['Clocher','Beffroi','Cathédrale'], cost:[90,115,240], kind:'aura', idle:true, dmg:[0,0,0], rate:[1,1,1], range:[1.8,2,2.4], fx:[{haste:.18},{haste:.26},{haste:.36}], role:'Accélère les tours voisines' },
 ];
 const FAM = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
 const STARTERS = ['arc', 'gar', 'cat'], UNLOCKS = { 1:'poix', 2:'feu', 3:'mage', 5:'mou', 7:'guet', 9:'bal', 11:'clo' };
 const FOES = {
   gris:{ name:'Gobelin', hp:1, sp:.95, w:1, leak:1, size:.66, from:1, note:'Lâche seul, hardi à vingt.' },
-  filo:{ name:'Loup noir', hp:.6, sp:1.75, w:.9, leak:1, size:.62, from:2, note:'Rapide et fragile.' },
+  filo:{ name:'Loup noir', hp:.6, sp:1.75, w:.9, leak:1, size:.62, from:2, note:'Trop rapide pour les rochers. Flèches et garnison.' },
   nuee:{ name:'Rat des cryptes', hp:.34, sp:1.2, w:.4, leak:1, size:.44, from:3, note:'Arrive en masse. Frappez en zone.' },
-  corb:{ name:'Gargouille', hp:.8, sp:1.15, w:1.2, leak:1, size:.66, air:true, from:4, note:'Vole : catapulte, garnison, chaudron ne le touchent pas.' },
-  carap:{ name:'Chevalier maudit', hp:1.25, sp:.75, w:1.5, leak:1, size:.72, armor:.55, from:5, note:'Armure de 55 %. Le feu et la magie la traversent.' },
-  lourd:{ name:'Ogre', hp:4, sp:.55, w:4, leak:3, size:.98, from:7, note:"Énorme. Coûte 3 vies s'il passe." },
-  pale:{ name:'Nécromant', hp:1.5, sp:.85, w:1.8, leak:1, size:.68, heal:.035, from:9, note:'Recoud ceux qui marchent près de lui.' },
-  dedo:{ name:"Golem d'os", hp:1.6, sp:.8, w:1.7, leak:1, size:.84, split:3, into:'sque', from:11, note:'Détruit, il s\'effondre en trois squelettes.' },
-  voile:{ name:'Garde squelette', hp:1.1, sp:.95, w:1.5, leak:1, size:.72, veil:4, from:14, note:'Son bouclier pare les 4 premiers coups.' },
-  insai:{ name:'Spectre', hp:1.1, sp:1.15, w:1.5, leak:1, size:.66, free:true, from:17, note:'Rien ne le ralentit ni ne l\'arrête.' },
+  chau:{ name:'Chauve-souris', hp:.42, sp:1.3, w:.7, leak:1, size:.5, air:true, from:3, note:'Seuls les archers et la tour de guet la touchent.' },
+  corb:{ name:'Gargouille', hp:1.15, sp:.95, w:1.4, leak:2, size:.68, air:true, from:8, note:'Volant coriace, 2 vies. Il faut des archers renforcés.' },
+  carap:{ name:'Chevalier maudit', hp:1.25, sp:.75, w:1.5, leak:1, size:.72, armor:.7, from:5, note:'Feu et magie traversent son armure, la baliste la fend.' },
+  lourd:{ name:'Ogre', hp:4, sp:.55, w:4, leak:3, size:.98, armor:.4, from:7, note:"Sa peau épaisse arrête les flèches. Coûte 3 vies s'il passe." },
+  pale:{ name:'Nécromant', hp:1.5, sp:.85, w:1.8, leak:1, size:.68, heal:.035, res:.5, from:9, note:'Soigne ses voisins et résiste à la magie et au feu.' },
+  dedo:{ name:"Golem d'os", hp:1.6, sp:.8, w:1.7, leak:1, size:.84, split:3, into:'sque', armor:.4, from:11, note:'Détruit, il s\'effondre en trois squelettes.' },
+  voile:{ name:'Garde squelette', hp:1.1, sp:.95, w:1.5, leak:1, size:.72, veil:4, from:14, note:'Pare les 4 premiers coups. Les archers brisent sa garde vite.' },
+  insai:{ name:'Spectre', hp:1.1, sp:1.15, w:1.5, leak:1, size:.66, free:true, res:.6, from:17, note:'Ni ralenti, ni arrêté, et résiste à la magie et au feu.' },
   sque:{ name:'Squelette', hp:1, sp:.95, w:1, leak:1, size:.66, from:99, note:'Reste d\'un golem d\'os.' },
-  b1:{ name:'Le roi gobelin', hp:17, sp:.42, w:12, leak:10, size:1.3, boss:1, note:'Il réclame le château, et le dîner.' },
-  b2:{ name:'La sorcière du Tarn-Noir', hp:16, sp:.4, w:12, leak:10, size:1.25, boss:2, dash:true, note:"S'élance toutes les six secondes." },
-  b3:{ name:'Le minotaure cuirassé', hp:13, sp:.4, w:12, leak:10, size:1.45, boss:3, armor:.5, note:'Très blindé : feu, magie et baliste.' },
-  b4:{ name:'Le dragon des cimes', hp:14, sp:.42, w:12, leak:10, size:1.5, boss:4, air:true, zap:true, note:'Vole, et son cri fige les tours proches.' },
-  b5:{ name:'Le roi-liche', hp:22, sp:.36, w:14, leak:20, size:1.5, boss:5, zap:true, summon:true, note:'Fige les tours et appelle les rats des cryptes.' },
+  b1:{ name:'Le roi gobelin', hp:17, sp:.42, w:12, leak:10, size:1.3, armor:.25, boss:1, note:'Il réclame le château, et le dîner.' },
+  b2:{ name:'La sorcière du Tarn-Noir', hp:16, sp:.4, w:12, leak:10, size:1.25, boss:2, dash:true, res:.5, note:"S'élance toutes les six secondes. Résiste à la magie et au feu." },
+  b3:{ name:'Le minotaure cuirassé', hp:13, sp:.4, w:12, leak:10, size:1.45, boss:3, armor:.65, note:'Très blindé : feu, magie et baliste.' },
+  b4:{ name:'Le dragon des cimes', hp:14, sp:.42, w:12, leak:10, size:1.5, boss:4, air:true, zap:true, note:'Vole : archers et guet seulement. Son cri fige les tours.' },
+  b5:{ name:'Le roi-liche', hp:22, sp:.36, w:14, leak:20, size:1.5, boss:5, armor:.35, zap:true, summon:true, note:'Fige les tours et appelle les rats des cryptes.' },
 };
 // ground/road : sol. sky : fond et brume. hemi, sun : lumières. air : particules d'ambiance.
 const REGIONS = [
@@ -46,5 +47,5 @@ const ROUTES = ['-1,4 4,4 4,2 9,2 9,6 14,6','-1,1 12,1 12,4 3,4 3,7 14,7','-1,7 
 // Tracés de Brumeval retournés haut/bas, un sur deux aussi gauche/droite.
 const LEVELS = ROUTES.map((r, i) => ({ n: i + 1, name: NAMES[i], region: Math.floor(i / 6), paths: r.split('|').map(p => p.split(' ').map(q => { const [x, y] = q.split(',').map(Number); return [i % 2 ? 15 - x : x, 8 - y]; })) }));
 // Dureté de chaque niveau, produite par tools/calibrate.js
-const HARD = [/*HARD*/1.91,3.22,3.35,2.47,3.28,2.43,3.17,2.91,2.5,2.12,3.11,3.08,3.82,4.09,4.85,2.57,7.17,3.37,6.58,6.61,3.72,8.05,6.97,6.63,3.57,9.49,8.94,6.5,8.5,3.32/*END*/];
+const HARD = [/*HARD*/2.17,2.27,3.47,3.08,3.94,2.39,3.29,3.05,2.26,2.28,2.9,2.28,3.75,3.15,3.98,2.67,5.46,2.8,4.78,4.19,2.81,4.62,7.04,4.75,2.66,5.81,6.26,4.81,6.31,1.83/*END*/];
 if (typeof module !== 'undefined') module.exports = { FAMILIES, FAM, STARTERS, UNLOCKS, FOES, REGIONS, LEVELS, HARD, COLS, ROWS };
